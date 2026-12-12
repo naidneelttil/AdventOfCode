@@ -23,10 +23,30 @@ distance:: proc( destination:int, position:int ) -> (int, int) {
     return distance, destination 
 }
 
+addup:: proc( sortedMap:^[dynamic]int, rangeStart:int, rangeEnd:int ) -> (int) {
+
+     position : int 
+     toAdd : int 
+     total : int
+ 
+     for i := rangeStart; i != rangeEnd; i +=1 {
+
+
+         toAdd, position = distance(sortedMap[i], position)      
+	 fmt.printf("distance %d destination %d \n", toAdd, position)  
+	 total = total + toAdd
+     }
+
+     return total
+
+}
+
+
+
 
 main :: proc() {
     //step one open file
-     data, err := os.read_entire_file("testinput.txt", context.allocator)
+     data, err := os.read_entire_file("actualinput.txt", context.allocator)
      if err != nil { return }     
      defer delete(data, context.allocator)
 
@@ -46,20 +66,39 @@ main :: proc() {
 	 append( &sortedMap, destination)
      }
 
-     slice.sort(sortedMap[:])
+     slice.reverse_sort(sortedMap[:])
      for x in sortedMap{
 
          fmt.printf("%d \n", x) 
      }
 
+     //find the zero range
+
+     zeroRange := len(sortedMap) - 1
+     fmt.printf("Zero Range  %d \n", zeroRange)  
 
 
-     for i := 0; i < len(sortedMap)-1; i +=1 {
+     for zeroRange > 0  {
+	 if sortedMap[zeroRange] != 0 {
+	      zeroRange += 1
+              break
+	  }
 
-         toAdd, position = distance(sortedMap[i], position)      
-	 fmt.printf("distance %d destination %d \n", toAdd, position)  
-	 total = total + toAdd
+	  zeroRange -= 1
      }
 
-	 fmt.printf("total %d \n", total)  
+     fmt.printf("Zero Range  %d \n", zeroRange)  
+   
+     totalZero := addup( &sortedMap, zeroRange, len(sortedMap) ) 
+     totalRest := addup( &sortedMap, 0, zeroRange )
+     
+     fmt.printf("Zero Range addup  %d \n", totalZero)  
+     fmt.printf("total addup  %d \n", totalRest)  
+    fmt.printf("total addup  %d \n", totalRest +totalZero)  
+   
+
+  
+
+
+
 }
